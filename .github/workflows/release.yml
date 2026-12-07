@@ -1,0 +1,44 @@
+name: Liberacion del Sistema de Inventario
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  liberar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v5
+
+      - name: Preparar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Ejecutar pruebas
+        run: |
+          javac -d out -cp "lib/junit-4.13.2.jar:lib/hamcrest-core-1.3.jar" src/*.java tests/*.java
+          java -cp "out:lib/junit-4.13.2.jar:lib/hamcrest-core-1.3.jar" EjecutarPruebas
+
+      - name: Crear paquete
+        run: |
+          rm -rf out paquete
+          javac -d out src/*.java
+          mkdir paquete
+          jar cfe paquete/sistema-inventario.jar SistemaInventario -C out .
+          cp -r src paquete/
+          cd paquete
+          zip -r ../sistema-inventario-${GITHUB_REF_NAME}.zip .
+
+      - name: Publicar version
+        uses: softprops/action-gh-release@v2
+        with:
+          files: sistema-inventario-${{ github.ref_name }}.zip
+          generate_release_notes: true
