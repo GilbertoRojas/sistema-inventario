@@ -27,8 +27,9 @@ public class Producto {
         System.out.println("Codigo:     " + codigo);
         System.out.println("Nombre:     " + nombre);
         System.out.println("Precio:     $" + String.format("%.2f", precio));
+                System.out.println("Existencia: " + existencia + " unidades");
         System.out.println("Producto disponible para venta");
-    };
+    }
 
     public static void main(String[] args) {
         Producto p = new Producto("P001", "Teclado USB", 249.90, 15);
