@@ -1,0 +1,42 @@
+name: Construccion del Sistema de Inventario
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v5
+
+      - name: Preparar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Verificar herramientas
+        run: |
+          java -version
+          javac -version
+
+      - name: Compilar el proyecto
+        run: javac -d out src/*.java
+
+      - name: Construir el archivo jar
+        run: jar cfe sistema-inventario.jar SistemaInventario -C out .
+
+      - name: Verificar que el jar se ejecuta
+        run: echo "4" | java -jar sistema-inventario.jar
+
+      - name: Guardar el jar como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: sistema-inventario
+          path: sistema-inventario.jar
