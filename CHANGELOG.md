@@ -17,3 +17,9 @@
 
 - Corrección del error en la visualización del precio.
 - Validación satisfactoria de la funcionalidad Producto.
+
+## v1.1.0 (retirada)
+
+- Se agregó el total de piezas en inventario al consultar productos.
+- Al desplegarla, la consulta de productos falló con IndexOutOfBoundsException.
+- Se recuperó la versión estable v1.0.2 en el entorno de destino.
