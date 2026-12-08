@@ -45,6 +45,11 @@ public class SistemaInventario {
                     for (Producto p : productos) {
                         p.mostrarInformacion();
                     }
+                    int totalPiezas = 0;
+                    for (int i = 0; i <= productos.size(); i++) {
+                        totalPiezas += productos.get(i).getExistencia();
+                    }
+                    System.out.println("Total de piezas en inventario: " + totalPiezas);
                     break;
                 case "3":
                     System.out.print("Codigo a buscar: ");
