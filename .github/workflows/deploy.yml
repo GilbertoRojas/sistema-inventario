@@ -1,0 +1,60 @@
+name: Despliegue del Sistema de Inventario
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'despliegue/version.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v5
+
+      - name: Leer version a desplegar
+        id: version
+        run: |
+          V=$(tr -d ' \r\n' < despliegue/version.txt)
+          echo "Version a desplegar: $V"
+          echo "valor=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Preparar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Descargar version liberada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${{ steps.version.outputs.valor }}
+          gh release download "$V" -p "sistema-inventario-$V.zip" -R "${{ github.repository }}"
+          ls -l sistema-inventario-$V.zip
+
+      - name: Instalar en el entorno de destino
+        run: |
+          V=${{ steps.version.outputs.valor }}
+          DESTINO=$HOME/sistema-inventario
+          mkdir -p $DESTINO/version-$V
+          unzip -o sistema-inventario-$V.zip -d $DESTINO/version-$V
+          ln -sfn $DESTINO/version-$V $DESTINO/actual
+          ls -R $DESTINO
+          echo "Version activa: $(readlink $DESTINO/actual)"
+
+      - name: Verificar funcionamiento
+        run: |
+          printf '1\nP001\nTeclado\n350\n10\n1\nP002\nMouse\n180\n5\n2\n3\nP002\n4\n' > entrada.txt
+          java -jar $HOME/sistema-inventario/actual/sistema-inventario.jar < entrada.txt | tee salida.txt
+          grep -q "Producto registrado correctamente" salida.txt
+          grep -q "Nombre:     Teclado" salida.txt
+          grep -q "Precio:     \$180.00" salida.txt
+          grep -q "Hasta luego" salida.txt
+          echo "Despliegue verificado correctamente"
